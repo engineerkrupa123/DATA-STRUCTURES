@@ -1,0 +1,129 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node* prev;
+    struct Node* next;
+};
+
+struct Node* createNode(int value) {
+    struct Node* newNode = malloc(sizeof(struct Node));
+
+    newNode->data = value;
+    newNode->prev = NULL;
+    newNode->next = NULL;
+
+    return newNode;
+}
+
+void insertEnd(struct Node** head, int value) {
+    struct Node* newNode = createNode(value);
+
+    if (*head == NULL) {
+        *head = newNode;
+        return;
+    }
+
+    struct Node* temp = *head;
+
+    while (temp->next != NULL) {
+        temp = temp->next;
+    }
+
+    temp->next = newNode;
+    newNode->prev = temp;
+}
+
+int isSorted(struct Node* head) {
+    struct Node* temp = head;
+
+    while (temp != NULL && temp->next != NULL) {
+        if (temp->data > temp->next->data) {
+            return 0;
+        }
+        temp = temp->next;
+    }
+
+    return 1;
+}
+
+int minimumPairRemoval(struct Node* head) {
+    int operations = 0;
+
+    while (!isSorted(head)) {
+
+        struct Node* temp = head;
+        struct Node* minNode = head;
+
+        int minSum = temp->data + temp->next->data;
+
+        while (temp->next != NULL) {
+            int sum = temp->data + temp->next->data;
+
+            if (sum < minSum) {
+                minSum = sum;
+                minNode = temp;
+            }
+
+            temp = temp->next;
+        }
+
+        // Merge the adjacent pair
+        struct Node* delNode = minNode->next;
+
+        minNode->data += delNode->data;
+
+        minNode->next = delNode->next;
+
+        if (delNode->next != NULL) {
+            delNode->next->prev = minNode;
+        }
+
+        free(delNode);
+
+        operations++;
+    }
+
+    return operations;
+}
+
+void display(struct Node* head) {
+    struct Node* temp = head;
+
+    while (temp != NULL) {
+        printf("%d ", temp->data);
+        temp = temp->next;
+    }
+
+    printf("\n");
+}
+
+int main() {
+    struct Node* head = NULL;
+
+    int n, value;
+
+    printf("Enter number of elements: ");
+    scanf("%d", &n);
+
+    printf("Enter elements: ");
+
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &value);
+        insertEnd(&head, value);
+    }
+
+    printf("Original List: ");
+    display(head);
+
+    int result = minimumPairRemoval(head);
+
+    printf("Minimum Operations: %d\n", result);
+
+    printf("Final List: ");
+    display(head);
+
+    return 0;
+}
