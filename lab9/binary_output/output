@@ -1,106 +1,91 @@
-BFS CODE:
+BINARY SEARCH TREE CODE:
 
 #include <stdio.h>
-
-#define MAX 20
-
-int graph[MAX][MAX];
-int visited[MAX];
-int queue[MAX];
-
-int front = -1, rear = -1;
-int n;
-void enqueue(int vertex)
+#include <stdlib.h>
+struct node
 {
-    if (rear == MAX - 1)
-        printf("Queue is full\n");
-    else
-    {
-        if (front == -1)
-            front = 0;
+    int data;
+    struct node *left, *right;
+};
+struct node* createNode(int value)
+{
+    struct node *newNode;
 
-        queue[++rear] = vertex;
+    newNode = (struct node*)malloc(sizeof(struct node));
+
+    newNode->data = value;
+    newNode->left = NULL;
+    newNode->right = NULL;
+
+    return newNode;
+}
+struct node* insert(struct node *root, int value)
+{
+    if (root == NULL)
+        return createNode(value);
+
+    if (value < root->data)
+        root->left = insert(root->left, value);
+
+    else if (value > root->data)
+        root->right = insert(root->right, value);
+
+    return root;
+}
+void inorder(struct node *root)
+{
+    if (root != NULL)
+    {
+        inorder(root->left);
+        printf("%d ", root->data);
+        inorder(root->right);
     }
 }
-int dequeue()
+void preorder(struct node *root)
 {
-    int vertex;
-
-    vertex = queue[front];
-
-    if (front == rear)
+    if (root != NULL)
     {
-        front = rear = -1;
+        printf("%d ", root->data);
+        preorder(root->left);
+        preorder(root->right);
     }
-    else
-    {
-        front++;
-    }
-
-    return vertex;
 }
-void BFS(int start)
+void postorder(struct node *root)
 {
-    int i, vertex;
-
-    for (i = 0; i < n; i++)
-        visited[i] = 0;
-
-    front = rear = -1;
-
-    enqueue(start);
-    visited[start] = 1;
-
-    printf("\nBFS Traversal: ");
-
-    while (front != -1)
+    if (root != NULL)
     {
-        vertex = dequeue();
-
-        printf("%d ", vertex);
-
-        for (i = 0; i < n; i++)
-        {
-            if (graph[vertex][i] == 1 &&
-                visited[i] == 0)
-            {
-                enqueue(i);
-                visited[i] = 1;
-            }
-        }
+        postorder(root->left);
+        postorder(root->right);
+        printf("%d ", root->data);
     }
+}
+void display(struct node *root)
+{
+    printf("\nInorder Traversal: ");
+    inorder(root);
+
+    printf("\nPreorder Traversal: ");
+    preorder(root);
+
+    printf("\nPostorder Traversal: ");
+    postorder(root);
 
     printf("\n");
 }
-void createGraph()
-{
-    int i, j;
-
-    printf("Enter number of vertices: ");
-    scanf("%d", &n);
-
-    printf("Enter adjacency matrix:\n");
-
-    for (i = 0; i < n; i++)
-    {
-        for (j = 0; j < n; j++)
-        {
-            scanf("%d", &graph[i][j]);
-        }
-    }
-
-    printf("Graph created successfully!\n");
-}
 int main()
 {
-    int choice, start;
+    struct node *root = NULL;
+    int choice, value;
 
     do
     {
-        printf("\n--- GRAPH BFS TRAVERSAL ---");
-        printf("\n1. Create Graph");
-        printf("\n2. BFS Traversal");
-        printf("\n3. Exit");
+        printf("\n\n--- BINARY SEARCH TREE ---");
+        printf("\n1. Insert Node");
+        printf("\n2. Inorder Traversal");
+        printf("\n3. Preorder Traversal");
+        printf("\n4. Postorder Traversal");
+        printf("\n5. Display All Traversals");
+        printf("\n6. Exit");
 
         printf("\nEnter your choice: ");
         scanf("%d", &choice);
@@ -108,170 +93,41 @@ int main()
         switch(choice)
         {
             case 1:
-                createGraph();
+                printf("Enter value to insert: ");
+                scanf("%d", &value);
+
+                root = insert(root, value);
+                printf("Node inserted successfully!");
                 break;
 
             case 2:
-                printf("Enter starting vertex (0 to %d): ", n-1);
-                scanf("%d", &start);
-
-                if (n <= 0 || n > MAX ||
-                    start < 0 || start >= n)
-                {
-                    printf("Invalid graph or starting vertex!\n");
-                }
-                else
-                {
-                    BFS(start);
-                }
+                printf("\nInorder Traversal: ");
+                inorder(root);
                 break;
 
             case 3:
-                printf("Exiting program...");
+                printf("\nPreorder Traversal: ");
+                preorder(root);
+                break;
+
+            case 4:
+                printf("\nPostorder Traversal: ");
+                postorder(root);
+                break;
+
+            case 5:
+                display(root);
+                break;
+
+            case 6:
+                printf("\nExiting program...");
                 break;
 
             default:
-                printf("Invalid choice!");
+                printf("\nInvalid choice!");
         }
 
-    } while(choice != 3);
+    } while(choice != 6);
 
     return 0;
 }
-
-
-
-
-
-DFS CONNECTIVITY CHECK CODE:
-
-#include <stdio.h>
-
-#define MAX 20
-
-int graph[MAX][MAX];
-int visited[MAX];
-int stack[MAX];
-int top = -1;
-int n;
-void push(int vertex)
-{
-    if (top == MAX - 1)
-        printf("Stack Overflow\n");
-    else
-        stack[++top] = vertex;
-}
-int pop()
-{
-    return stack[top--];
-}
-void DFS(int start)
-{
-    int vertex, i;
-
-    top = -1;
-
-    for (i = 0; i < n; i++)
-        visited[i] = 0;
-
-    push(start);
-    visited[start] = 1;
-
-    while (top != -1)
-    {
-        vertex = pop();
-
-        for (i = n - 1; i >= 0; i--)
-        {
-            if (graph[vertex][i] == 1 &&
-                visited[i] == 0)
-            {
-                push(i);
-                visited[i] = 1;
-            }
-        }
-    }
-}
-void createGraph()
-{
-    int i, j;
-
-    printf("Enter number of vertices: ");
-    scanf("%d", &n);
-
-    printf("Enter adjacency matrix:\n");
-
-    for (i = 0; i < n; i++)
-    {
-        for (j = 0; j < n; j++)
-        {
-            scanf("%d", &graph[i][j]);
-        }
-    }
-
-    printf("Graph created successfully!\n");
-}
-void checkConnected()
-{
-    int i, connected = 1;
-
-    DFS(0);
-
-    for (i = 0; i < n; i++)
-    {
-        if (visited[i] == 0)
-        {
-            connected = 0;
-            break;
-        }
-    }
-
-    if (connected == 1)
-        printf("\nThe graph is CONNECTED.\n");
-    else
-        printf("\nThe graph is NOT CONNECTED.\n");
-}
-int main()
-{
-    int choice;
-
-    do
-    {
-        printf("\n--- GRAPH CONNECTIVITY USING DFS ---");
-        printf("\n1. Create Graph");
-        printf("\n2. Check Connected Graph");
-        printf("\n3. Exit");
-
-        printf("\nEnter your choice: ");
-        scanf("%d", &choice);
-
-        switch(choice)
-        {
-            case 1:
-                createGraph();
-                break;
-
-            case 2:
-                if (n <= 0 || n > MAX)
-                {
-                    printf("Please create a graph first!\n");
-                }
-                else
-                {
-                    checkConnected();
-                }
-                break;
-
-            case 3:
-                printf("Exiting program...");
-                break;
-
-            default:
-                printf("Invalid choice!");
-        }
-
-    } while(choice != 3);
-
-    return 0;
-}
-
